@@ -87,69 +87,69 @@ WUPSConfigAPICallbackStatus ConfigMenuOpenedCallback(WUPSConfigCategoryHandle ro
         WUPSConfigCategory root = WUPSConfigCategory(rootHandle);
 
         root.add(WUPSConfigItemBoolean::Create(ENABLED_CONFIG_STRING,
-                                               "Plugin enabled",
+                                               "启用插件",
                                                DEFAULT_ENABLED_CONFIG_VALUE, gEnabled,
                                                &boolItemChangedConfig));
         root.add(WUPSConfigItemBoolean::Create(ENABLE_NOTIFICATIONS_CONFIG_STRING,
-                                               "Show notifications",
+                                               "显示切换提示",
                                                DEFAULT_ENABLE_NOTIFICATIONS_CONFIG_VALUE, gShowNotifications,
                                                &boolItemChangedConfig));
 
         constexpr WUPSConfigItemMultipleValues::ValuePair screenModeMap[] = {
-                {SCREEN_MODE_NONE, "Normal"},
-                {SCREEN_MODE_SWAP, "Swap TV and GamePad"},
-                {SCREEN_MODE_MIRROR_TV, "Mirror TV"},
-                {SCREEN_MODE_MIRROR_DRC, "Mirror GamePad"},
+                {SCREEN_MODE_NONE, "正常"},
+                {SCREEN_MODE_SWAP, "互换 TV 与 GamePad"},
+                {SCREEN_MODE_MIRROR_TV, "镜像 TV 到 GamePad"},
+                {SCREEN_MODE_MIRROR_DRC, "镜像 GamePad 到 TV"},
         };
 
         root.add(WUPSConfigItemMultipleValues::CreateFromValue(SCREEN_MODE_CONFIG_STRING,
-                                                               "Screen mode:",
+                                                               "画面模式",
                                                                DEFAULT_SCREEN_MODE_CONFIG_VALUE, gCurScreenMode,
                                                                screenModeMap,
                                                                &multiItemChanged));
 
         constexpr WUPSConfigItemMultipleValues::ValuePair audioModeMap[] = {
-                {AUDIO_MODE_NONE, "Normal"},
-                {AUDIO_MODE_SWAP, "Swap TV and GamePad sound"},
-                {AUDIO_MODE_MATCH_SCREEN, "Sound matches screen"},
-                {AUDIO_MODE_COMBINE, "Combine TV and GamePad sound"},
-                {AUDIO_MODE_LEFT_TV_RIGHT_DRC, "Left: TV; Right: GamePad"}};
+                {AUDIO_MODE_NONE, "正常"},
+                {AUDIO_MODE_SWAP, "互换 TV 与 GamePad 声音"},
+                {AUDIO_MODE_MATCH_SCREEN, "声音跟随画面"},
+                {AUDIO_MODE_COMBINE, "合并 TV 与 GamePad 声音"},
+                {AUDIO_MODE_LEFT_TV_RIGHT_DRC, "左声道 TV / 右声道 GamePad"}};
 
         root.add(WUPSConfigItemMultipleValues::CreateFromValue(AUDIO_MODE_CONFIG_STRING,
-                                                               "Audio mode:",
+                                                               "音频模式",
                                                                DEFAULT_AUDIO_MODE_CONFIG_VALUE, gCurAudioMode,
                                                                audioModeMap,
                                                                &multiItemChanged));
 
-        auto buttonCombos = WUPSConfigCategory::Create("Button Combos");
+        auto buttonCombos = WUPSConfigCategory::Create("快捷键设置");
 
         buttonCombos.add(WUPSConfigItemBoolean::Create(ENABLED_SWAP_SCREENS_COMBO_CONFIG_STRING,
-                                                       "Enable swap screen button combo",
+                                                       "启用互换画面快捷键",
                                                        DEFAULT_ENABLED_SWAP_SCREENS_COMBO_CONFIG_VALUE, gSwapScreenButtonComboEnabled,
                                                        &boolItemChangedConfig));
 
         buttonCombos.add(WUPSConfigItemButtonCombo::Create(SWAP_SCREEN_BUTTON_COMBO_CONFIG_STRING,
-                                                           "Swap screen",
+                                                           "互换画面快捷键",
                                                            DEFAULT_SWAP_SCREEN_BUTTON_COMBO_CONFIG_VALUE, gSwapScreenButtonComboHandle,
                                                            &buttonComboItemChanged));
 
         buttonCombos.add(WUPSConfigItemBoolean::Create(ENABLED_CHANGE_SCREEN_COMBO_CONFIG_STRING,
-                                                       "Enable change screen button combo",
+                                                       "启用循环画面模式快捷键",
                                                        DEFAULT_ENABLED_CHANGE_SCREEN_COMBO_CONFIG_VALUE, gChangeScreenModeButtonComboEnabled,
                                                        &boolItemChangedConfig));
 
         buttonCombos.add(WUPSConfigItemButtonCombo::Create(CHANGE_SCREEN_BUTTON_COMBO_CONFIG_STRING,
-                                                           "Change screen",
+                                                           "循环画面模式快捷键",
                                                            DEFAULT_CHANGE_SCREEN_BUTTON_COMBO_CONFIG_VALUE, gChangeScreenButtonComboHandle,
                                                            &buttonComboItemChanged));
 
         buttonCombos.add(WUPSConfigItemBoolean::Create(ENABLED_CHANGE_AUDIO_COMBO_CONFIG_STRING,
-                                                       "Enable change audio mode button combo",
+                                                       "启用切换音频模式快捷键",
                                                        DEFAULT_ENABLED_CHANGE_AUDIO_COMBO_CONFIG_VALUE, gChangeAudioModeButtonComboEnabled,
                                                        &boolItemChangedConfig));
 
         buttonCombos.add(WUPSConfigItemButtonCombo::Create(CHANGE_AUDIO_BUTTON_COMBO_CONFIG_STRING,
-                                                           "Change audio",
+                                                           "切换音频模式快捷键",
                                                            DEFAULT_CHANGE_AUDIO_BUTTON_COMBO_CONFIG_VALUE, gSwapAudioButtonComboHandle,
                                                            &buttonComboItemChanged));
         root.add(std::move(buttonCombos));

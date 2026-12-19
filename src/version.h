@@ -1,2 +1,2 @@
 #pragma once
-#define PLUGIN_VERSION_EXTRA ""
+#define PLUGIN_VERSION_EXTRA "-cn"

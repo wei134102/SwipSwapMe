@@ -25,8 +25,8 @@
 #include <wups/button_combo/api.h>
 
 // Mandatory plugin information.
-WUPS_PLUGIN_NAME("SwipSwapMe");
-WUPS_PLUGIN_DESCRIPTION("Swaps the GamePad and TV screen when pressing a certain button combination");
+WUPS_PLUGIN_NAME("SwipSwapMe 画面切换");
+WUPS_PLUGIN_DESCRIPTION("快捷键切换或镜像 TV 与 GamePad 的画面与音频");
 WUPS_PLUGIN_VERSION(PLUGIN_VERSION_FULL);
 WUPS_PLUGIN_AUTHOR("Maschell");
 WUPS_PLUGIN_LICENSE("GPL");
@@ -105,36 +105,36 @@ namespace {
     const char *screenModeToStr(const SwipSwapScreenMode mode) {
         switch (mode) {
             case SCREEN_MODE_NONE:
-                return "Screen mode: Normal";
+                return "画面模式：正常";
             case SCREEN_MODE_SWAP:
-                return "Screen mode: Swapping TV and GamePad";
+                return "画面模式：互换 TV 与 GamePad";
             case SCREEN_MODE_MIRROR_TV:
-                return "Screen mode: Mirror TV to GamePad";
+                return "画面模式：镜像 TV 到 GamePad";
             case SCREEN_MODE_MIRROR_DRC:
-                return "Screen mode: Mirror GamePad to TV";
+                return "画面模式：镜像 GamePad 到 TV";
             case SCREEN_MODE_MAX_VALUE:
                 break;
         }
-        return "Invalid screen mode";
+        return "画面模式：无效";
     }
 
 
     const char *audioModeToStr(const SwipSwapAudioMode mode) {
         switch (mode) {
             case AUDIO_MODE_NONE:
-                return "Audio mode: Normal";
+                return "音频模式：正常";
             case AUDIO_MODE_SWAP:
-                return "Audio mode: Swap TV and GamePad";
+                return "音频模式：互换 TV 与 GamePad";
             case AUDIO_MODE_MATCH_SCREEN:
-                return "Audio mode: Sound matches screen";
+                return "音频模式：声音跟随画面";
             case AUDIO_MODE_COMBINE:
-                return "Audio mode: Combine TV and GamePad";
+                return "音频模式：合并 TV 与 GamePad 声音";
             case AUDIO_MODE_LEFT_TV_RIGHT_DRC:
-                return "Audio mode: Left speaker TV, right speaker GamePad";
+                return "音频模式：左声道 TV / 右声道 GamePad";
             case AUDIO_MODE_MAX_VALUE:
                 break;
         }
-        return "Invalid audio mode";
+        return "音频模式：无效";
     }
 
     template<typename... Args>
@@ -227,35 +227,36 @@ void migrateStorage() {
 void showNotificationOnFirstBoot() {
     uint32_t val;
     if (WUPSStorageAPI::Get<uint32_t>(SWAP_SCREEN_BUTTON_COMBO_CONFIG_STRING, val) == WUPS_STORAGE_ERROR_NOT_FOUND) {
-        NotificationModule_AddInfoNotification("Press \ue089+\ue07C to swap the TV and Gamepad screen! You can change this button combination at any time in the config menu");
+        NotificationModule_AddInfoNotification("按 \ue089+\ue07C 即可切换 TV 与 GamePad 画面！可随时在插件菜单修改快捷键。");
     }
 }
 
 std::forward_list<WUPSButtonComboAPI::ButtonCombo> sButtonCombos;
 
 WUPSButtonCombo_ComboHandle RegisterButtonCombo(const std::string_view label, const WUPSButtonCombo_Buttons buttonCombo, const WUPSButtonCombo_ComboCallback callback) {
-    const auto buttonComboLabel        = string_format("SwipSwapMe: %s", label.data());
+    char msgBuf[160];
+    std::snprintf(msgBuf, sizeof(msgBuf), "SwipSwapMe: %s", label.data());
     WUPSButtonCombo_ComboStatus status = WUPS_BUTTON_COMBO_COMBO_STATUS_INVALID_STATUS;
     WUPSButtonCombo_Error err          = WUPS_BUTTON_COMBO_ERROR_UNKNOWN_ERROR;
-    auto res                           = WUPSButtonComboAPI::CreateComboPressDown(buttonComboLabel,
+    auto res                           = WUPSButtonComboAPI::CreateComboPressDown(msgBuf,
                                                                                   buttonCombo,
                                                                                   callback,
                                                                                   nullptr,
                                                                                   status,
                                                                                   err);
     if (!res || err != WUPS_BUTTON_COMBO_ERROR_SUCCESS) {
-        const std::string errorMsg = string_format("SwipSwapMe: Failed to register button combo \"%s\"", label.data());
-        DEBUG_FUNCTION_LINE_ERR("%s", errorMsg.c_str());
-        NotificationModule_AddErrorNotification(errorMsg.c_str());
+        std::snprintf(msgBuf, sizeof(msgBuf), "SwipSwapMe：注册快捷键“%s”失败", label.data());
+        DEBUG_FUNCTION_LINE_ERR("%s", msgBuf);
+        NotificationModule_AddErrorNotification(msgBuf);
     } else {
         if (status == WUPS_BUTTON_COMBO_COMBO_STATUS_CONFLICT) {
-            const auto conflictMsg = string_format("SwipSwapMe: \"%s\"-combo was disabled due to a conflict. Please assign a different combo", label.data());
-            DEBUG_FUNCTION_LINE_INFO("%s", conflictMsg.c_str());
-            NotificationModule_AddInfoNotification(conflictMsg.c_str());
+            std::snprintf(msgBuf, sizeof(msgBuf), "SwipSwapMe：快捷键“%s”冲突已禁用，请在菜单重新设置", label.data());
+            DEBUG_FUNCTION_LINE_INFO("%s", msgBuf);
+            NotificationModule_AddInfoNotification(msgBuf);
         } else if (status != WUPS_BUTTON_COMBO_COMBO_STATUS_VALID) {
-            const auto conflictMsg = string_format("SwipSwapMe: Unknown error happened while registering button combo \"%s\"", label.data());
-            DEBUG_FUNCTION_LINE_INFO("%s", conflictMsg.c_str());
-            NotificationModule_AddInfoNotification(conflictMsg.c_str());
+            std::snprintf(msgBuf, sizeof(msgBuf), "SwipSwapMe：注册快捷键“%s”时发生未知错误", label.data());
+            DEBUG_FUNCTION_LINE_INFO("%s", msgBuf);
+            NotificationModule_AddInfoNotification(msgBuf);
         }
         const auto handle = res->getHandle();
         sButtonCombos.emplace_front(std::move(*res));
@@ -323,11 +324,11 @@ INITIALIZE_PLUGIN() {
         DEBUG_FUNCTION_LINE_ERR("Failed to save storage: %s (%d)", WUPSStorageAPI_GetStatusStr(err), err);
     }
 
-    gSwapScreenButtonComboHandle   = RegisterButtonCombo("Swap Screens", static_cast<WUPSButtonCombo_Buttons>(gSwapScreenButtonCombo), SwapScreensCallback);
-    gSwapAudioButtonComboHandle    = RegisterButtonCombo("Change Audio Mode", static_cast<WUPSButtonCombo_Buttons>(gSwapAudioButtonCombo), ChangeVoicesCallback);
-    gChangeScreenButtonComboHandle = RegisterButtonCombo("Change Screen Mode", static_cast<WUPSButtonCombo_Buttons>(gChangeScreenButtonCombo), ChangeScreensCallback);
+    gSwapScreenButtonComboHandle   = RegisterButtonCombo("切换画面", static_cast<WUPSButtonCombo_Buttons>(gSwapScreenButtonCombo), SwapScreensCallback);
+    gSwapAudioButtonComboHandle    = RegisterButtonCombo("切换音频模式", static_cast<WUPSButtonCombo_Buttons>(gSwapAudioButtonCombo), ChangeVoicesCallback);
+    gChangeScreenButtonComboHandle = RegisterButtonCombo("循环画面模式", static_cast<WUPSButtonCombo_Buttons>(gChangeScreenButtonCombo), ChangeScreensCallback);
 
-    WUPSConfigAPIOptionsV1 configOptions = {.name = "Swip Swap Me"};
+    WUPSConfigAPIOptionsV1 configOptions = {.name = "SwipSwapMe 画面切换"};
     if (WUPSConfigAPI_Init(configOptions, ConfigMenuOpenedCallback, ConfigMenuClosedCallback) != WUPSCONFIG_API_RESULT_SUCCESS) {
         DEBUG_FUNCTION_LINE_ERR("Failed to init config api");
     }
